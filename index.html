@@ -38,6 +38,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .stage { position: relative; height: clamp(420px, 68vh, 720px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #2b3138; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.ayuda { position: absolute; right: 12px; top: 10px; max-width: 290px; color: #cfd6de; font-size: 12px; line-height: 1.45; background: rgba(0,0,0,.4); padding: 6px 10px; border-radius: 10px; pointer-events: none; }
+.ayuda b { color: #fff; font-weight: 600; }
+.stage:focus { outline: 2px solid #6fb3ff; outline-offset: -2px; }
+.pad { position: absolute; right: 10px; bottom: 10px; display: none; gap: 6px; align-items: flex-end; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad .cruz { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 4px; }
+.pad .alt { display: grid; grid-template-rows: repeat(2, 48px); gap: 4px; }
+.pad button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(20,24,28,.55); color: #fff; font-size: 18px; line-height: 1; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.pad button.on { background: rgba(111,179,255,.6); }
+.pad .vacio { visibility: hidden; }
+.tactil .pad { display: flex; }
+.tactil .ayuda { top: 8px; right: 8px; max-width: 220px; font-size: 11px; }
+.tactil .hint { bottom: 168px; }
 .hint { position: absolute; left: 12px; bottom: 10px; color: #cfd6de; font-size: 12.5px; background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 99px; pointer-events: none; }
 .err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fff; padding: 24px; text-align: center; }
 .sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
@@ -49,12 +61,12 @@ code { font-family: var(--font-mono); font-size: 13px; }
 a { color: var(--accent); }
 .muted { color: var(--muted); }
 </style>
-</head>
+<script type='text/javascript' nonce='xaeyTh4+AS0ePZrjZ3L7EA==' src='https://5702477f-529b-4091-94eb-1f454c49000e.frame.claudeusercontent.com/LUIlGRx6NmDscpLIjnfgF8_L_J6nJe7fgGDWTCh0cmRXsKREMVIwsnjEAdoEoc9JFi1XbqcqFSfy5iJGlozqIw00g5CAcQbYbJI-xXA-dBkpgp_K_6lDN-S60kIRECZydRmkwpBWqM6sgsKK0PDqJJOAg79yltclpZd64fV9O9Mrhw3zTgcbHjzQjroAZivaiEOqlxcuuH-tj_u0kjkBvld8xJcCbHcVPZsuUabEl35jGq8f7cmSKIsDz8oHggh4LKo--Wqy2ftynn9rTCRbAnNpK43uQhVOsugrstCjGuZAu7W3SLZ14TQLo1KFRNuTSfrvl7jvlePTdgeGoUlTZWgYyZQT697ToavQ_QetZk3jO73ZtuO8cU1RSyPp9X3u0vFFCc3QYE5MisMaBRyKbySKOzqStlGG4jU282CSPKN894VL2Y4n2OxgN5-8dmm3PBlCclOhbcoL4-5HRzRlTb-ugPxX7E3Bz2gI6qNzACeMgJDFgsjRVpodZXq7ZvhWjGpZ0hUxDopA--9RzxgQ9KpthBK8KVqYx_1DTQAumQtRQtVdAURV1HWwonOfErBFFQxWKZK6sI0kmha2pKhdDxKnCA3HVp_B4MHqeVFKp5U8_40HO_w1ituuG2BynVGSESsyEB2fKnaQCwsV_ZB1yVxLVSV5h0DbbuagJ9Ok4gHowZIve7Ny6hkCVruRlKvC0huEKroE2u2D-aDP-LnDUg'></script></head>
 <body>
 <div class="wrap">
 <header>
   <h1>Traductor QR en 3D</h1>
-  <p>Cómo se ve físicamente el armado en protoboard, con el lector QR600VE, el ESP32-S3, los dos PC817, el LM2596 y los bornes READER 1 del panel. Gira con el mouse o el dedo, acerca con la rueda o pellizcando. Es el mismo circuito del <a href="plano.html">plano de conexiones</a>.</p>
+  <p>Armado en protoboard tal como quedó funcionando el 3 de diciembre de 2026, con el lector QR600VE, el ESP32-S3, los dos PC817 y los bornes del lector 1 del panel. Gira con el mouse o el dedo, acerca con la rueda o pellizcando.</p>
 </header>
 
 <div class="bar" role="toolbar" aria-label="Controles de la vista">
@@ -64,11 +76,23 @@ a { color: var(--accent); }
   <button type="button" id="v-panel" aria-pressed="false">Bornes del panel</button>
   <span class="sep" aria-hidden="true"></span>
   <button type="button" id="t-labels" aria-pressed="true">Etiquetas</button>
-  <button type="button" id="t-mode" aria-pressed="false">Modo prototipo</button>
+  <button type="button" id="t-mode" aria-pressed="false">Alimentación desde el panel</button>
 </div>
 
 <div class="stage" id="stage">
-  <div class="hint" id="hint">Modo instalación, alimentado desde el panel</div>
+  <div class="hint" id="hint">Prototipo alimentado por la computadora (puerto COM)</div>
+  <div class="ayuda" id="ayuda"><b>Girar</b> arrastrando · <b>Mover</b> con clic derecho, Shift + arrastre o dos dedos · <b>Acercar</b> con la rueda o pellizcando · <b>Doble clic</b> en una pieza para centrarla · <b>Volar</b> con W A S D, Q y E (Shift va más rápido)</div>
+  <div class="pad" id="pad" aria-label="Controles para volar">
+    <div class="cruz">
+      <span class="vacio"></span><button type="button" data-k="w" aria-label="Avanzar">▲</button><span class="vacio"></span>
+      <button type="button" data-k="a" aria-label="Izquierda">◀</button><span class="vacio"></span><button type="button" data-k="d" aria-label="Derecha">▶</button>
+      <span class="vacio"></span><button type="button" data-k="s" aria-label="Retroceder">▼</button><span class="vacio"></span>
+    </div>
+    <div class="alt">
+      <button type="button" data-k="e" aria-label="Subir">⤒</button>
+      <button type="button" data-k="q" aria-label="Bajar">⤓</button>
+    </div>
+  </div>
   <div class="err" id="err">No se pudo cargar el visor 3D. Revisa tu conexión y recarga la página.</div>
 </div>
 
@@ -77,7 +101,7 @@ a { color: var(--accent); }
 <h2>Qué estás viendo</h2>
 <ul>
   <li><span class="sw" style="background:#c62828"></span>Rojo, 12 V del panel hacia el lector y el LM2596</li>
-  <li><span class="sw" style="background:#e07b00"></span>Naranja, 5 V del LM2596 al ESP32-S3</li>
+  <li><span class="sw" style="background:#e07b00"></span>Naranja, 5 V del LM2596 al ESP32-S3 (solo con alimentación desde el panel)</li>
   <li><span class="sw" style="background:#222"></span>Negro, tierras</li>
   <li><span class="sw" style="background:#1e88e5"></span>Azul, señales GPIO4 y GPIO5 hacia las resistencias</li>
   <li><span class="sw" style="background:#2e9d4f"></span>Verde, línea WD0 hacia el panel</li>
@@ -86,32 +110,37 @@ a { color: var(--accent); }
 </ul>
 </section>
 <section class="sheet">
-<h2>Cómo leer la protoboard</h2>
+<h2>Conexiones exactas</h2>
 <ul>
-  <li>Cada columna de 5 agujeros (a a e, y f a j) está unida por dentro. Por eso basta con poner el cable en la misma columna que la pata de la pieza.</li>
-  <li>El riel negativo de enfrente es la tierra del ESP32-S3 y el riel negativo de atrás es la tierra del panel. No los unas con un cable.</li>
-  <li>El ESP32-S3 ocupa las columnas 2 a 23. GPIO4 cae en la columna 20, GPIO5 en la 19, 5V en la 3 y GND en la 2, todas en la fila j.</li>
-  <li>U1 va en las columnas 40 y 41 y U2 en la 46 y 47, montados sobre la canaleta central con el punto (pin 1) hacia el ESP32-S3.</li>
+  <li>ESP32-S3 en las columnas 1 a 22, con el USB hacia la columna 1. La fila de pines con G, 5V, 4 y 5 queda del lado a a e (a la izquierda viendo desde el USB). GND en la columna <code>1</code>, 5V en la <code>2</code>, GPIO5 en la <code>18</code> y GPIO4 en la <code>19</code>, con sus cables saliendo de la fila a.</li>
+  <li>U1 en las columnas 40 y 41 y U2 en la 46 y 47, cruzando la canaleta, con el punto (pin 1) en la columna 40 (y 46) del lado de la fila e.</li>
+  <li>R1 de <code>36d</code> a <code>40d</code> y R2 de <code>42d</code> a <code>46d</code>.</li>
+  <li>Cables de la ESP32, <code>19a</code> a <code>36c</code> (GPIO4), <code>18a</code> a <code>42c</code> (GPIO5), <code>1a</code> a <code>41c</code> (GND) y puente de <code>41b</code> a <code>47b</code> (cátodos).</li>
+  <li>Hacia el panel, WD0 en <code>40i</code>, WD1 en <code>46i</code>, GND del panel en <code>47j</code> y puente de <code>41g</code> a <code>47g</code> (emisores).</li>
+  <li>No se usan los rieles. Todas las tierras van con cables directos.</li>
 </ul>
 </section>
 <section class="sheet">
-<h2>Modo prototipo y modo instalación</h2>
+<h2>Alimentación</h2>
 <ul>
-  <li>En modo prototipo el ESP32-S3 se alimenta por el cable de la computadora (puerto UART) y el LM2596 queda desconectado.</li>
-  <li>En modo instalación el LM2596 toma 12 V del panel y alimenta el ESP32-S3 por el pin 5V. Ajusta el LM2596 a 5.0 V antes de conectarlo.</li>
-  <li>Nunca uses las dos alimentaciones al mismo tiempo.</li>
+  <li><strong>Prototipo (probado).</strong> El ESP32-S3 se alimenta por el cable de la computadora en el puerto COM, que también da el monitor serial.</li>
+  <li><strong>Desde el panel (pendiente de probar).</strong> El LM2596 toma <code>+12V</code> y <code>GND</code> de los bornes del panel. Su salida <code>OUT+</code> va a <code>2a</code> (pin 5V) y <code>OUT−</code> a <code>41a</code> (tierra del ESP32-S3, unida al pin GND por el cable de 1a a 41c). Ajústalo a 5.0 V con el multímetro antes de conectarlo.</li>
+  <li>Nunca uses las dos alimentaciones al mismo tiempo. Con el LM2596 conectado, el cable de la computadora va fuera.</li>
+  <li>El LM2596 no aísla, así que la tierra del ESP32-S3 queda unida a la del panel. Los PC817 siguen funcionando igual.</li>
+  <li>El lector toma 12 V y GND directo del panel en los dos modos. Sus cables D0 (verde) y D1 (blanco) quedan aislados, y su USB entra al puerto nativo con un adaptador OTG.</li>
 </ul>
 </section>
 <section class="sheet">
-<h2>Qué tan fiel es</h2>
+<h2>Lecciones del armado</h2>
 <ul>
-  <li>Las medidas de la protoboard, el paso de 2.54 mm y el orden de pines del ESP32-S3 son reales.</li>
-  <li>El lector, el LM2596 y la placa del panel están simplificados. Su tamaño es aproximado y sus detalles son ilustrativos.</li>
-  <li>Revisa la serigrafía de tu placa ESP32-S3 al recibirla. Si es un clon, el orden de pines puede cambiar, y los puertos pueden decir USB y COM en vez de USB y UART.</li>
+  <li>Los pines del ESP32-S3 venían sueltos. Sin soldar, el contacto falla al azar.</li>
+  <li>Ubica los pines por el número impreso en la placa, no por la columna. La ESP32 se movió de lugar entre pruebas y las columnas cambiaron.</li>
+  <li>El punto del PC817 marca el ánodo del LED. Volteado, la línea del panel no baja.</li>
+  <li>Para validar pulsos con multímetro, un tren al 50 por ciento en WD0 o WD1 debe marcar unos 2.5 V.</li>
 </ul>
 </section>
 </div>
-<p class="muted">Orden de pines del ESP32-S3-DevKitC-1 según la guía de usuario de Espressif.</p>
+<p class="muted">Posiciones tomadas del armado real que mandó Wiegand 34 al panel con éxito. El lector y la placa del panel están simplificados.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -127,7 +156,7 @@ a { color: var(--accent); }
   // ---------- escena ----------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x2b3138);
-  const camera = new THREE.PerspectiveCamera(38, 1, 1, 4000);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 6000);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -135,10 +164,22 @@ a { color: var(--accent); }
   stage.prepend(renderer.domElement);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI * 0.49;
-  controls.minDistance = 30;
-  controls.maxDistance = 900;
+  controls.dampingFactor = 0.1;
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = Math.PI;          // giro completo, tambien por debajo
+  controls.minDistance = 4;
+  controls.maxDistance = 2500;
+  controls.screenSpacePanning = true;        // mover en el plano de la pantalla
+  controls.rotateSpeed = 0.9;
+  controls.zoomSpeed = 1.3;
+  controls.panSpeed = 1.1;
+  controls.keyPanSpeed = 0;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  stage.tabIndex = 0;
+  stage.setAttribute('aria-label', 'Vista 3D, usa W A S D, Q y E para moverte');
+  renderer.domElement.addEventListener('pointerdown', () => stage.focus({ preventScroll: true }));
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x40444a, 0.75));
   const sun = new THREE.DirectionalLight(0xffffff, 0.75);
@@ -242,23 +283,22 @@ a { color: var(--accent); }
   [1, 10, 20, 30, 40, 50, 60].forEach(c => label(String(c), V(colX(c), BB + 1, 26.5), { size: 3.2, bg: 'rgba(0,0,0,0)', fg: '#8a8578' }));
   label('fila j', V(-86, BB + 1, ROW.j), { size: 3.2 });
   label('fila a', V(-86, BB + 1, ROW.a), { size: 3.2 });
-  label('riel − GND ESP32', V(52, BB + 3, 29), { size: 4.2 });
-  label('riel − GND panel', V(52, BB + 3, -29), { size: 4.2 });
-  label('riel + 5 V', V(-40, BB + 3, 29), { size: 4.2, group: install });
+  label('lado LED (a a e)', V(52, BB + 3, -29), { size: 4.2 });
+  label('lado panel (f a j)', V(52, BB + 3, 29), { size: 4.2 });
 
-  // ---------- ESP32-S3 DevKitC ----------
+  // ---------- ESP32-S3 (columnas 1 a 22, USB a la izquierda) ----------
   const esp = new THREE.Group(); scene.add(esp);
   const pcbBlack = mat(0x1d1f22, { roughness: 0.5 });
   const pinMat = mat(0xd4af37, { metalness: 0.8, roughness: 0.3 });
   const metal = mat(0xc8ccd2, { metalness: 0.85, roughness: 0.25 });
   const headerMat = mat(0x111111);
-  const espX0 = -82.6, espX1 = -19.6, espLen = espX1 - espX0, espCx = (espX0 + espX1) / 2;
+  const espX0 = colX(1) - 8.1, espX1 = colX(22) + 9.4, espLen = espX1 - espX0, espCx = (espX0 + espX1) / 2;
   const espBottom = BB + 2.5;
   box(espLen, 1.6, 25.4, pcbBlack, espCx, espBottom + 0.8, 0, esp);
-  // cabezales J1 (fila i) y J3 (fila b), columnas 2 a 23
+  // fila con G, 5V, 4 y 5 en la fila b (cables desde la fila a, izquierda viendo desde el USB), fila con GND, TX y RX en la fila i
   [ROW.i, ROW.b].forEach(z => {
-    box(22 * P, 2.5, 2.5, headerMat, (colX(2) + colX(23)) / 2, BB + 1.25, z, esp);
-    for (let c = 2; c <= 23; c++) box(0.64, 1.2, 0.64, pinMat, colX(c), espBottom + 2.2, z, esp);
+    box(22 * P, 2.5, 2.5, headerMat, (colX(1) + colX(22)) / 2, BB + 1.25, z, esp);
+    for (let c = 1; c <= 22; c++) box(0.64, 1.2, 0.64, pinMat, colX(c), espBottom + 2.2, z, esp);
   });
   // modulo WROOM con blindaje y antena
   box(18, 3.1, 17.6, metal, espX1 - 14, espBottom + 1.6 + 1.55, 0, esp);
@@ -269,12 +309,11 @@ a { color: var(--accent); }
   box(7.5, 3.2, 9, metal, espX0 + 3.2, usbY, -6, esp);
   box(3, 0.6, 3, mat(0xffffff, { emissive: 0x44ff66, emissiveIntensity: 0.6 }), espX0 + 14, espBottom + 1.9, -9, esp);
   label('ESP32-S3', V(espCx + 6, espBottom + 12, 0), { size: 6 });
-  label('USB nativo', V(espX0 - 4, usbY + 6, 12), { size: 3.8 });
-  label('UART', V(espX0 - 4, usbY + 6, -12), { size: 3.8 });
-  label('GPIO4', V(colX(20), BB + 12, ROW.j + 4), { size: 3.6 });
-  label('GPIO5', V(colX(19) - 6, BB + 9, ROW.j + 6), { size: 3.6 });
-  label('5V', V(colX(3), BB + 12, ROW.j + 5), { size: 3.6, group: install });
-  label('GND', V(colX(2) - 4, BB + 9, ROW.j + 6), { size: 3.6 });
+  label('USB nativo (lector)', V(espX0 - 6, usbY + 6, -12), { size: 3.8 });
+  label('COM (computadora)', V(espX0 - 6, usbY + 6, 12), { size: 3.8 });
+  label('GPIO4 19a', V(colX(19) + 4, BB + 13, ROW.a - 5), { size: 3.6 });
+  label('GPIO5 18a', V(colX(18) - 8, BB + 9, ROW.a - 7), { size: 3.6 });
+  label('GND 1a', V(colX(1), BB + 11, ROW.a - 6), { size: 3.6 });
 
   // ---------- puentes dupont ----------
   const housing = mat(0x161616);
@@ -305,14 +344,14 @@ a { color: var(--accent); }
     [[-1.9, 0xf57c00], [-0.9, 0xf57c00], [0.1, 0x6d4c41], [1.9, 0xc9a227]].forEach(([dx, c]) => cylX(1.32, 0.55, mat(c), cx + dx, y, a.z));
     label(name, V(cx, y + 6, a.z + 2), { size: 3.6 });
   }
-  resistor(36, 40, 'g', 'R1 330 Ω');
-  resistor(42, 46, 'g', 'R2 330 Ω');
+  resistor(36, 40, 'd', 'R1 330 Ω');
+  resistor(42, 46, 'd', 'R2 330 Ω');
 
-  // ---------- PC817 DIP-4 ----------
+  // ---------- PC817 DIP-4, pin 1 (anodo) en la columna c del lado de la fila e ----------
   function pc817(c, name) {
     const x = (colX(c) + colX(c + 1)) / 2, y = BB + 1.0 + 1.75;
     box(4.6, 3.5, 6.5, mat(0x161616, { roughness: 0.4 }), x, y, 0);
-    cylY(0.55, 0.15, mat(0x555555), colX(c) + 0.2, y + 1.8, 2.2);   // punto del pin 1
+    cylY(0.6, 0.15, mat(0xeeeeee), colX(c) + 0.2, y + 1.8, -2.2);   // punto del pin 1
     const legMat = mat(0xc9ced3, { metalness: 0.7, roughness: 0.3 });
     [[c, 'f'], [c + 1, 'f'], [c, 'e'], [c + 1, 'e']].forEach(([cc, rr]) => {
       const p = hole(cc, rr);
@@ -323,18 +362,16 @@ a { color: var(--accent); }
   }
   pc817(40, 'U1 PC817');
   pc817(46, 'U2 PC817');
-  label('pin 1', V(colX(40) - 3, BB + 6, 7.5), { size: 3 });
+  label('pin 1', V(colX(40) - 3, BB + 6, -7.5), { size: 3 });
 
-  // ---------- cables en la protoboard ----------
-  const BLUE = 0x1e88e5, BLUE2 = 0x42a5f5, BLACK = 0x222222, RED = 0xc62828, ORANGE = 0xe07b00, GREEN = 0x2e9d4f, WHITE = 0xf2f2f2;
-  jumper(hole(20, 'j'), hole(36, 'j'), BLUE, 10);          // GPIO4 a R1
-  jumper(hole(19, 'j'), hole(42, 'j'), BLUE2, 16);         // GPIO5 a R2
-  jumper(hole(2, 'j'), rail(2, 'fNeg'), BLACK, 3);         // GND ESP32 al riel
-  jumper(hole(3, 'j'), rail(3, 'fPos'), ORANGE, 5, install); // 5V al riel (instalacion)
-  jumper(hole(41, 'i'), rail(41, 'fNeg'), BLACK, 3);       // catodo U1
-  jumper(hole(47, 'i'), rail(47, 'fNeg'), BLACK, 3);       // catodo U2
-  jumper(hole(41, 'a'), rail(41, 'bNeg'), BLACK, 3);       // emisor U1
-  jumper(hole(47, 'a'), rail(47, 'bNeg'), BLACK, 3);       // emisor U2
+  // ---------- cables en la protoboard (armado final) ----------
+  const BLUE = 0x1e88e5, BLUE2 = 0x42a5f5, BLACK = 0x222222, RED = 0xc62828, GREEN = 0x2e9d4f, WHITE = 0xf2f2f2;
+  jumper(hole(19, 'a'), hole(36, 'c'), BLUE, 12);          // GPIO4 a R1
+  jumper(hole(18, 'a'), hole(42, 'c'), BLUE2, 18);         // GPIO5 a R2
+  jumper(hole(1, 'a'), hole(41, 'c'), BLACK, 24);          // GND ESP32 al catodo de U1
+  jumper(hole(41, 'b'), hole(47, 'b'), BLACK, 4);          // misma tierra al catodo de U2
+  jumper(hole(41, 'g'), hole(47, 'g'), BLACK, 4);          // une los emisores
+  label('GND ESP32 1a a 41c', V(colX(28), BB + 22, -20), { size: 3.4 });
 
   // ---------- panel SYSCA-2R-2D (placa simplificada) ----------
   const panelCx = 60, panelCz = -122, panelY = 7;
@@ -361,14 +398,15 @@ a { color: var(--accent); }
   label('Panel SYSCA-2R-2D (placa)', V(panelCx + 20, pTop + 30, panelCz - 20), { size: 6 });
 
   // ---------- cables al panel ----------
-  // colectores a WD0 y WD1 (verde y blanco, igual que el codigo de colores Wiegand)
-  const c40b = hole(40, 'b'), c46b = hole(46, 'b');
-  plug(c40b); plug(c46b);
-  tube([V(c40b.x, BB + 6, c40b.z), V(c40b.x, BB + 14, c40b.z - 8), V(tx(2) + 6, 22, -45), V(tx(2), pTop + 6, tZ + 12), tEntry(2)], 0.7, GREEN);
-  tube([V(c46b.x, BB + 6, c46b.z), V(c46b.x, BB + 17, c46b.z - 8), V(tx(3) + 10, 26, -45), V(tx(3), pTop + 7, tZ + 13), tEntry(3)], 0.7, WHITE);
-  // riel negativo trasero (GND panel) al borne GND
-  const r30 = rail(30, 'bNeg'); plug(r30);
-  tube([V(r30.x, BB + 6, r30.z), V(r30.x - 2, BB + 12, r30.z - 10), V(tx(1) + 2, 18, -50), V(tx(1), pTop + 6, tZ + 12), tEntry(1)], 0.7, BLACK);
+  // colectores a WD0 y WD1 y emisores a GND, desde el lado f a j, pasando por arriba de la protoboard
+  const c40i = hole(40, 'i'), c46i = hole(46, 'i'), c47j = hole(47, 'j');
+  plug(c40i); plug(c46i); plug(c47j);
+  tube([V(c40i.x, BB + 6, c40i.z), V(c40i.x, BB + 24, c40i.z - 6), V(c40i.x - 4, BB + 26, -30), V(tx(2) + 6, 24, -50), V(tx(2), pTop + 6, tZ + 12), tEntry(2)], 0.7, GREEN);
+  tube([V(c46i.x, BB + 6, c46i.z), V(c46i.x, BB + 28, c46i.z - 6), V(c46i.x - 2, BB + 30, -30), V(tx(3) + 10, 28, -50), V(tx(3), pTop + 7, tZ + 13), tEntry(3)], 0.7, WHITE);
+  tube([V(c47j.x, BB + 6, c47j.z), V(c47j.x + 1, BB + 20, c47j.z - 6), V(c47j.x - 6, BB + 22, -30), V(tx(1) + 4, 20, -52), V(tx(1), pTop + 6, tZ + 12), tEntry(1)], 0.7, BLACK);
+  label('WD0 desde 40i', V(colX(40) - 6, BB + 30, 4), { size: 3.4 });
+  label('WD1 desde 46i', V(colX(46) + 6, BB + 34, 4), { size: 3.4 });
+  label('GND panel desde 47j', V(colX(52), BB + 24, 10), { size: 3.4 });
 
   // ---------- lector QR600VE ----------
   const rd = new THREE.Group(); scene.add(rd);
@@ -394,28 +432,29 @@ a { color: var(--accent); }
   label('D0 y D1 aislados con cinta', V(rX - 30, 14, rZ - 42), { size: 4.2 });
 
   // ---------- cable USB del lector y adaptador OTG ----------
-  const espUsbN = V(espX0 + 3.2, usbY, 6);          // puerto nativo
-  // adaptador OTG: conector USB-C metido en el puerto nativo, cablecito y USB-A hembra
-  box(5, 2.6, 8.4, metal, espUsbN.x - 5.2, usbY, 6);
-  box(10, 5.2, 10, mat(0x111111), espUsbN.x - 12.5, usbY, 6);
-  tube([V(espUsbN.x - 17.5, usbY, 6), V(espUsbN.x - 30, usbY - 2, 14), V(espUsbN.x - 40, 4, 26), V(espUsbN.x - 48, 4, 30)], 1.3, 0x161616);
-  const otgA = V(espUsbN.x - 56, 4, 32);
+  const espUsbN = V(espX0 + 3.2, usbY, -6);         // puerto nativo
+  // adaptador OTG, conector USB-C metido en el puerto nativo, cablecito y USB-A hembra
+  box(5, 2.6, 8.4, metal, espUsbN.x - 5.2, usbY, -6);
+  box(10, 5.2, 10, mat(0x111111), espUsbN.x - 12.5, usbY, -6);
+  tube([V(espUsbN.x - 17.5, usbY, -6), V(espUsbN.x - 30, usbY - 2, -14), V(espUsbN.x - 40, 4, -26), V(espUsbN.x - 48, 4, -30)], 1.3, 0x161616);
+  const otgA = V(espUsbN.x - 56, 4, -32);
   box(16, 7.5, 14, mat(0x161616), otgA.x, otgA.y, otgA.z);
   box(2, 4.5, 12, metal, otgA.x - 8.4, otgA.y, otgA.z);
-  label('Adaptador OTG', V(otgA.x, 16, otgA.z + 8), { size: 4.2 });
+  label('Adaptador OTG', V(otgA.x, 16, otgA.z - 8), { size: 4.2 });
   // cable USB del lector entra al USB-A hembra
   box(14, 6, 12, mat(0x2c2c2c), otgA.x - 16, otgA.y, otgA.z);
-  tube([V(rOut.x + 3, 10, rOut.z), V(rX + 10, 5, rZ - 18), V(rX + 30, 4, rZ + 30), V(-150, 4, 40), V(otgA.x - 30, 4, otgA.z), V(otgA.x - 23, otgA.y, otgA.z)], 1.6, 0x555a60);
-  label('USB del lector', V(-165, 12, 30), { size: 4.2 });
+  tube([V(rOut.x + 3, 10, rOut.z), V(rX + 14, 5, rZ - 16), V(rX + 34, 4, rZ + 6), V(otgA.x - 34, 4, otgA.z + 2), V(otgA.x - 23, otgA.y, otgA.z)], 1.6, 0x555a60);
+  label('USB del lector', V(-150, 12, -50), { size: 4.2 });
 
-  // ---------- LM2596 (instalacion) ----------
+  // ---------- LM2596, alimentacion desde el panel (pendiente de probar) ----------
+  const ORANGE = 0xe07b00;
   const lm = new THREE.Group(); install.add(lm);
-  const lmX = 128, lmZ = 50, lmY = 4;
+  const lmX = -45, lmZ = 58, lmY = 4;
   for (const [dx, dz] of [[-19, -8], [19, -8], [-19, 8], [19, 8]]) cylY(1.2, lmY, mat(0xc0c0c0), lmX + dx, lmY / 2, lmZ + dz, lm);
   box(43, 1.6, 21, mat(0x1452b8), lmX, lmY + 0.8, lmZ, lm);
   const lTop = lmY + 1.6;
   box(12, 7, 12, mat(0x1b1b1b, { roughness: 0.4 }), lmX + 4, lTop + 3.5, lmZ - 1, lm);       // bobina
-  cylY(3.2, 10, mat(0x222222), lmX - 10, lTop + 5, lmZ + 5, lm);                            // capacitor
+  cylY(3.2, 10, mat(0x222222), lmX - 10, lTop + 5, lmZ + 5, lm);                            // capacitores
   cylY(3.2, 10, mat(0x222222), lmX + 14, lTop + 5, lmZ + 5, lm);
   box(10, 2.5, 6, mat(0x111111), lmX - 9, lTop + 1.25, lmZ - 5, lm);                        // integrado
   box(9.5, 10, 4.5, mat(0x2b6cd6), lmX - 1, lTop + 5, lmZ + 7.5, lm);                       // trimmer
@@ -423,24 +462,27 @@ a { color: var(--accent); }
   const pad = (dx, dz) => V(lmX + dx, lTop + 0.2, lmZ + dz);
   const pOutP = pad(-19.5, -6), pOutN = pad(-19.5, 6), pInP = pad(19.5, -6), pInN = pad(19.5, 6);
   [pOutP, pOutN, pInP, pInN].forEach(p => cylY(1.4, 0.4, mat(0xd8d8d8, { metalness: 0.8 }), p.x, p.y, p.z, lm));
-  label('LM2596 a 5.0 V', V(lmX, lTop + 22, lmZ), { size: 5, group: install });
-  label('OUT', V(lmX - 25, lTop + 8, lmZ), { size: 3.4, group: install });
-  label('IN', V(lmX + 25, lTop + 8, lmZ), { size: 3.4, group: install });
-  // salida a los rieles de enfrente
-  const r62p = rail(62, 'fPos'), r61n = rail(61, 'fNeg');
-  plug(r62p, install); plug(r61n, install);
-  (tube([pOutP, V(pOutP.x - 6, 10, pOutP.z - 2), V(r62p.x + 8, 18, r62p.z + 8), V(r62p.x, BB + 6, r62p.z)], 0.6, ORANGE, install));
-  (tube([pOutN, V(pOutN.x - 6, 9, pOutN.z), V(r61n.x + 8, 16, r61n.z + 10), V(r61n.x, BB + 6, r61n.z)], 0.6, BLACK, install));
-  // entrada desde el panel
-  tube([pInP, V(pInP.x + 8, 8, pInP.z), V(160, 6, 0), V(120, 6, -45), V(tx(0) + 4, 8, tZ + 24), V(tx(0) + 1, pTop + 7, tZ + 13), tEntry(0)], 0.7, RED, install);
-  tube([pInN, V(pInN.x + 10, 6, pInN.z), V(166, 5, 4), V(126, 5, -40), V(tx(1) + 6, 7, tZ + 25), V(tx(1) + 1, pTop + 6, tZ + 14), tEntry(1)], 0.7, BLACK, install);
+  label('LM2596 a 5.0 V (pendiente de probar)', V(lmX, lTop + 22, lmZ + 4), { size: 4.6, group: install });
+  label('OUT', V(lmX - 26, lTop + 7, lmZ + 2), { size: 3.4, group: install });
+  label('IN', V(lmX + 26, lTop + 7, lmZ + 2), { size: 3.4, group: install });
+  // salida, OUT+ al pin 5V (2a, pasando por arriba del ESP32) y OUT- a la tierra del ESP32 (41a)
+  const h2a = hole(2, 'a'), h41a = hole(41, 'a');
+  plug(h2a, install); plug(h41a, install);
+  tube([pOutP, V(pOutP.x - 4, 12, pOutP.z - 8), V(h2a.x + 4, BB + 30, 20), V(h2a.x + 2, BB + 28, -8), V(h2a.x, BB + 14, h2a.z - 2), V(h2a.x, BB + 6, h2a.z)], 0.6, ORANGE, install);
+  tube([pOutN, V(pOutN.x - 3, 8, pOutN.z + 4), V(-30, 5, 34), V(10, 5, 30), V(h41a.x + 6, BB + 30, 8), V(h41a.x + 2, BB + 22, h41a.z - 4), V(h41a.x, BB + 6, h41a.z)], 0.6, BLACK, install);
+  label('OUT+ a 2a (5V)', V(h2a.x + 6, BB + 34, 2), { size: 3.4, group: install });
+  label('OUT− a 41a (GND ESP32)', V(h41a.x - 4, BB + 34, -10), { size: 3.4, group: install });
+  // entrada desde los bornes +12V y GND del panel, rodeando la protoboard por la derecha
+  tube([pInP, V(pInP.x + 8, 7, pInP.z), V(60, 5, 46), V(100, 5, 36), V(100, 5, -40), V(tx(0) + 4, 8, tZ + 24), V(tx(0) + 1, pTop + 7, tZ + 13), tEntry(0)], 0.7, RED, install);
+  tube([pInN, V(pInN.x + 10, 6, pInN.z + 2), V(62, 4, 50), V(104, 4, 40), V(104, 4, -42), V(tx(1) + 6, 7, tZ + 25), V(tx(1) + 1, pTop + 6, tZ + 14), tEntry(1)], 0.7, BLACK, install);
+  label('IN desde +12V y GND del panel', V(104, 16, 0), { size: 3.6, group: install });
 
-  // ---------- cable a la computadora (prototipo) ----------
-  const espUsbU = V(espX0 + 3.2, usbY, -6);
-  box(5, 2.6, 8.4, metal, espUsbU.x - 5.2, usbY, -6, proto);
-  box(12, 5.5, 10, mat(0x8a8f96), espUsbU.x - 13, usbY, -6, proto);
-  tube([V(espUsbU.x - 19, usbY, -6), V(-115, 5, -20), V(-135, 3, 5), V(-175, 3, 60), V(-230, 3, 95)], 1.6, 0x8a8f96, proto);
-  label('A la computadora, solo para programar', V(-200, 14, 92), { size: 4.4, group: proto });
+  // ---------- cable a la computadora (puerto COM, alimenta y da monitor serial) ----------
+  const espUsbU = V(espX0 + 3.2, usbY, 6);
+  box(5, 2.6, 8.4, metal, espUsbU.x - 5.2, usbY, 6, proto);
+  box(12, 5.5, 10, mat(0x8a8f96), espUsbU.x - 13, usbY, 6, proto);
+  tube([V(espUsbU.x - 19, usbY, 6), V(-112, 5, 18), V(-140, 3, 40), V(-180, 3, 70), V(-230, 3, 95)], 1.6, 0x8a8f96, proto);
+  label('A la computadora (alimentación y monitor serial)', V(-200, 14, 92), { size: 4.4, group: proto });
 
   // ---------- vistas ----------
   const views = {
@@ -474,11 +516,11 @@ a { color: var(--accent); }
   });
   const bMode = document.getElementById('t-mode');
   const hint = document.getElementById('hint');
-  function setMode(prototipo) {
-    install.visible = !prototipo;
-    proto.visible = prototipo;
-    bMode.setAttribute('aria-pressed', String(prototipo));
-    hint.textContent = prototipo ? 'Modo prototipo, alimentado por la computadora' : 'Modo instalación, alimentado desde el panel';
+  function setMode(panel) {
+    install.visible = panel;
+    proto.visible = !panel;
+    bMode.setAttribute('aria-pressed', String(panel));
+    hint.textContent = panel ? 'Alimentación desde el panel con LM2596 (pendiente de probar)' : 'Prototipo alimentado por la computadora (puerto COM)';
   }
   bMode.addEventListener('click', () => setMode(bMode.getAttribute('aria-pressed') !== 'true'));
 
@@ -490,9 +532,96 @@ a { color: var(--accent); }
   }
   window.addEventListener('resize', resize);
   resize();
+
+  // ---------- movimiento libre ----------
+  controls.addEventListener('start', () => { anim = null; });
+  const teclas = {};
+  const mapa = { KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd', KeyQ: 'q', KeyE: 'e',
+                 ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', PageUp: 'e', PageDown: 'q' };
+  stage.addEventListener('keydown', ev => {
+    const k = mapa[ev.code];
+    if (!k) return;
+    teclas[k] = true; anim = null; ev.preventDefault();
+  });
+  stage.addEventListener('keyup', ev => { const k = mapa[ev.code]; if (k) teclas[k] = false; });
+  stage.addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
+  let shift = false;
+  window.addEventListener('keydown', ev => { if (ev.key === 'Shift') shift = true; });
+  window.addEventListener('keyup', ev => { if (ev.key === 'Shift') shift = false; });
+  const adelante = new THREE.Vector3(), derecha = new THREE.Vector3(), paso = new THREE.Vector3();
+  function volar(dt) {
+    if (!(teclas.w || teclas.s || teclas.a || teclas.d || teclas.q || teclas.e)) return;
+    const dist = camera.position.distanceTo(controls.target);
+    const vel = Math.max(20, dist * 0.9) * (shift ? 3 : 1) * dt;
+    camera.getWorldDirection(adelante);
+    derecha.crossVectors(adelante, camera.up).normalize();
+    paso.set(0, 0, 0);
+    if (teclas.w) paso.add(adelante);
+    if (teclas.s) paso.sub(adelante);
+    if (teclas.d) paso.add(derecha);
+    if (teclas.a) paso.sub(derecha);
+    if (teclas.e) paso.y += 1;
+    if (teclas.q) paso.y -= 1;
+    if (paso.lengthSq() === 0) return;
+    paso.normalize().multiplyScalar(vel);
+    camera.position.add(paso);
+    controls.target.add(paso);
+  }
+
+  // doble clic sobre una pieza para centrar ahi la vista
+  const rayo = new THREE.Raycaster();
+  rayo.camera = camera;
+  const puntero = new THREE.Vector2();
+  // controles tactiles, botones para volar y doble toque para centrar
+  const esTactil = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+  if (esTactil) {
+    stage.classList.add('tactil');
+    document.getElementById('ayuda').innerHTML = '<b>Un dedo</b> gira · <b>Dos dedos</b> acercan y mueven · <b>Doble toque</b> centra una pieza · <b>Flechas</b> para volar';
+  }
+  document.querySelectorAll('#pad button').forEach(b => {
+    const k = b.dataset.k;
+    const soltar = () => { teclas[k] = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); anim = null; teclas[k] = true; b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (e) {} });
+    b.addEventListener('pointerup', soltar);
+    b.addEventListener('pointercancel', soltar);
+    b.addEventListener('lostpointercapture', soltar);
+    b.addEventListener('contextmenu', ev => ev.preventDefault());
+  });
+  let ultimoToque = 0, ultimoX = 0, ultimoY = 0, tocando = 0, movio = false, inicioX = 0, inicioY = 0;
+  renderer.domElement.addEventListener('touchstart', ev => {
+    tocando = ev.touches.length; movio = false;
+    if (tocando === 1) { inicioX = ev.touches[0].clientX; inicioY = ev.touches[0].clientY; }
+  }, { passive: true });
+  renderer.domElement.addEventListener('touchmove', ev => {
+    if (ev.touches.length === 1 && Math.hypot(ev.touches[0].clientX - inicioX, ev.touches[0].clientY - inicioY) > 10) movio = true;
+  }, { passive: true });
+  renderer.domElement.addEventListener('touchend', ev => {
+    if (tocando !== 1 || movio || ev.touches.length) { tocando = ev.touches.length; return; }
+    const t = ev.changedTouches[0], ahora = performance.now();
+    if (ahora - ultimoToque < 320 && Math.hypot(t.clientX - ultimoX, t.clientY - ultimoY) < 30) {
+      centrarEn(t.clientX, t.clientY); ultimoToque = 0;
+    } else { ultimoToque = ahora; ultimoX = t.clientX; ultimoY = t.clientY; }
+  }, { passive: true });
+
+  renderer.domElement.addEventListener('dblclick', ev => centrarEn(ev.clientX, ev.clientY));
+  function centrarEn(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect();
+    puntero.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    rayo.setFromCamera(puntero, camera);
+    const hits = rayo.intersectObjects(scene.children, true).filter(h => !h.object.isSprite && h.object.visible);
+    if (!hits.length) return;
+    const p = hits[0].point;
+    const desde = camera.position.clone().sub(controls.target);
+    const nuevoDesde = desde.multiplyScalar(Math.max(0.35, Math.min(1, 80 / desde.length())));
+    anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone().add(nuevoDesde), t1: p.clone(),
+             start: performance.now(), dur: reduce ? 1 : 500 };
+  }
   goTo('general', true);
   setMode(false);
+  let antes = performance.now();
   function loop(now) {
+    const dt = Math.min(0.05, (now - antes) / 1000); antes = now;
+    volar(dt);
     if (anim) {
       let t = Math.min(1, (now - anim.start) / anim.dur);
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
