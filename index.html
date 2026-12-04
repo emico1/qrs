@@ -446,7 +446,6 @@ a { color: var(--accent); }
   tube([V(rOut.x + 3, 10, rOut.z), V(rX + 14, 5, rZ - 16), V(rX + 34, 4, rZ + 6), V(otgA.x - 34, 4, otgA.z + 2), V(otgA.x - 23, otgA.y, otgA.z)], 1.6, 0x555a60);
   label('USB del lector', V(-150, 12, -50), { size: 4.2 });
 
-  // ---------- LM2596, alimentacion desde el panel (pendiente de probar) ----------
   const ORANGE = 0xe07b00;
   const lm = new THREE.Group(); install.add(lm);
   const lmX = -45, lmZ = 58, lmY = 4;
@@ -462,7 +461,7 @@ a { color: var(--accent); }
   const pad = (dx, dz) => V(lmX + dx, lTop + 0.2, lmZ + dz);
   const pOutP = pad(-19.5, -6), pOutN = pad(-19.5, 6), pInP = pad(19.5, -6), pInN = pad(19.5, 6);
   [pOutP, pOutN, pInP, pInN].forEach(p => cylY(1.4, 0.4, mat(0xd8d8d8, { metalness: 0.8 }), p.x, p.y, p.z, lm));
-  label('LM2596 a 5.0 V (pendiente de probar)', V(lmX, lTop + 22, lmZ + 4), { size: 4.6, group: install });
+  label('LM2596 a 5.0 V', V(lmX, lTop + 22, lmZ + 4), { size: 4.6, group: install });
   label('OUT', V(lmX - 26, lTop + 7, lmZ + 2), { size: 3.4, group: install });
   label('IN', V(lmX + 26, lTop + 7, lmZ + 2), { size: 3.4, group: install });
   // salida, OUT+ al pin 5V (2a, pasando por arriba del ESP32) y OUT- a la tierra del ESP32 (41a)
@@ -520,7 +519,7 @@ a { color: var(--accent); }
     install.visible = panel;
     proto.visible = !panel;
     bMode.setAttribute('aria-pressed', String(panel));
-    hint.textContent = panel ? 'Alimentación desde el panel con LM2596 (pendiente de probar)' : 'Prototipo alimentado por la computadora (puerto COM)';
+    hint.textContent = panel ? 'Alimentación desde el panel con LM2596' : 'Prototipo alimentado por la computadora (puerto COM)';
   }
   bMode.addEventListener('click', () => setMode(bMode.getAttribute('aria-pressed') !== 'true'));
 
