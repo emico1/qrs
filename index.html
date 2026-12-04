@@ -124,7 +124,7 @@ a { color: var(--accent); }
 <h2>Alimentación</h2>
 <ul>
   <li><strong>Prototipo (probado).</strong> El ESP32-S3 se alimenta por el cable de la computadora en el puerto COM, que también da el monitor serial.</li>
-  <li><strong>Desde el panel (pendiente de probar).</strong> El LM2596 toma <code>+12V</code> y <code>GND</code> de los bornes del panel. Su salida <code>OUT+</code> va a <code>2a</code> (pin 5V) y <code>OUT−</code> a <code>41a</code> (tierra del ESP32-S3, unida al pin GND por el cable de 1a a 41c). Ajústalo a 5.0 V con el multímetro antes de conectarlo.</li>
+  <li><strong>Desde el panel</strong> El LM2596 toma <code>+12V</code> y <code>GND</code> de los bornes del panel. Su salida <code>OUT+</code> va a <code>2a</code> (pin 5V) y <code>OUT−</code> a <code>41a</code> (tierra del ESP32-S3, unida al pin GND por el cable de 1a a 41c). Ajústalo a 5.0 V con el multímetro antes de conectarlo.</li>
   <li>Nunca uses las dos alimentaciones al mismo tiempo. Con el LM2596 conectado, el cable de la computadora va fuera.</li>
   <li>El LM2596 no aísla, así que la tierra del ESP32-S3 queda unida a la del panel. Los PC817 siguen funcionando igual.</li>
   <li>El lector toma 12 V y GND directo del panel en los dos modos. Sus cables D0 (verde) y D1 (blanco) quedan aislados, y su USB entra al puerto nativo con un adaptador OTG.</li>
